@@ -226,8 +226,18 @@ export class UrlTrackerRedirectTab extends UrlTrackerNotificationWrapper(LitElem
   };
 
   private onImportRedirects = async (e: CustomEvent<File>) => {
-    await this.redirectImportService!.import(e.detail);
-    this.notificationsService.success('Redirects imported', 'The redirects have been successfully imported');
+    try {
+      let results = await this.redirectImportService!.import(e.detail);
+      if(results.SuccessCount > 0) {
+        this.notificationsService.success(`${results.SuccessCount} Redirects imported`, ' The redirects have been successfully imported');
+      }
+
+      if(results.FailedRecords.length > 0) {
+        this.notificationsService.error(`${results.FailedRecords.length} Redirects failed to import`, ' The redirects have not been imported');
+      }
+    } catch (error) {
+      this.notificationsService.error('Redirects import failed', 'The redirects have not been imported');
+    }
     this.search();
   };
 
